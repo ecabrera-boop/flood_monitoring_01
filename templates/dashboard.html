@@ -20,14 +20,14 @@
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Poppins', sans-serif; background-color: #f1f5f9; color: var(--dark); line-height: 1.6; }
-    .modern-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-    .modern-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
-    .logo { font-size: 24px; font-weight: 700; color: var(--primary); }
-    .location-selector { display: flex; align-items: center; gap: 10px; }
-    .location-selector select { padding: 8px 15px; border: 1px solid var(--border); border-radius: 6px; background-color: white; font-family: 'Poppins', sans-serif; }
+    .modern-container { max-width: 1400px; margin: 0 auto; padding: clamp(12px, 2.5vw, 20px); }
+    .modern-header { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: center; padding: 15px 0; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .logo { font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; color: var(--primary); }
+    .location-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .location-selector select { padding: 8px 12px; min-width: 180px; border: 1px solid var(--border); border-radius: 6px; background-color: white; font-family: 'Poppins', sans-serif; }
     .apply-btn { padding: 8px 12px; border: 1px solid var(--primary); background: var(--primary); color: #fff; border-radius: 6px; cursor: pointer; font-weight: 500; }
     .apply-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
-    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: stretch; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 20px); align-items: stretch; }
     .modern-card { background-color: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); padding: 20px; margin-bottom: 0; display: flex; flex-direction: column; }
     .card-header-modern { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .card-title-modern { font-size: 18px; font-weight: 600; color: var(--dark); }
@@ -53,7 +53,7 @@
     .weather-card > header h1 { font-size: 18px; font-weight: 700; line-height: 1.25; }
     .weather-card > header .subtitle { font-size: 12px; margin: 0; color: var(--gray); }
 
-    .weather-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+    .weather-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
     /* Each metric is now a grid item via the container */
     .weather-metric { display: block; align-self: stretch; }
     /* Ensure consistent card height for visual uniformity */
@@ -117,9 +117,9 @@
     #flood-map .leaflet-control-attribution { margin: 0 6px 6px 0; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.85); }
     .alert-card { display: flex; align-items: center; padding: 15px; background-color: #f0f9ff; border-left: 4px solid var(--primary); border-radius: 8px; margin-bottom: 15px; }
     .alert-icon { margin-right: 15px; font-size: 24px; color: var(--primary); }
-    .chart-container-modern { height: 320px; margin-top: 15px; }
+    .chart-container-modern { height: clamp(240px, 38vh, 380px); margin-top: 15px; }
     @media (min-width: 1025px) { .chart-container-modern { height: 380px; } }
-    @media (max-width: 640px) { .chart-container-modern { height: 280px; } }
+    @media (max-width: 640px) { .chart-container-modern { height: 260px; } }
     .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     .data-table th, .data-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
     .data-table th { font-weight: 600; color: var(--gray); font-size: 14px; }
@@ -141,13 +141,48 @@
     #flood-map .leaflet-control-attribution { display: none; }
     /* Responsive adjustments (kept single-column so map stays wide) */
     @media (max-width: 1024px) { .map-card-body { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+        .location-selector span { width: 100%; font-size: 13px; color: var(--gray); }
+        .location-selector select { flex: 1 1 auto; min-width: min(180px, 100%); }
+        .card-title-modern { font-size: 16px; }
+        .status-badge { font-size: 11px; padding: 4px 10px; }
+        .weather-item { min-height: 140px; }
+        .map-locations { padding: 10px; }
+        .map-locations-list { max-height: clamp(180px, 28vh, 360px); }
+    }
     .footer-modern { text-align: center; margin-top: 30px; padding: 20px; color: var(--gray); font-size: 14px; border-top: 1px solid var(--border); }
     /* Desktop: 5 columns */
     @media (min-width: 1025px) {
         .weather-grid { grid-template-columns: repeat(5, 1fr); }
     }
-    @media (max-width: 1024px) { .dashboard-grid { grid-template-columns: 1fr 1fr; } .weather-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 768px) { .dashboard-grid { grid-template-columns: 1fr; } .weather-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 1280px) { .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 768px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) { .weather-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 768px) { .weather-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 420px) { .weather-grid { grid-template-columns: 1fr; } }
+
+    /* Additional small-screen fixes to avoid horizontal overflow and improve stacking */
+    @media (max-width: 480px) {
+        .modern-container {
+            max-width: 100%;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+        .modern-header { gap: 8px; padding: 10px 0; }
+        .logo { font-size: 18px; }
+        .location-selector { width: 100%; justify-content: flex-start; gap: 6px; }
+        .location-selector select { min-width: 0; width: auto; flex: 1 1 48%; }
+        .dashboard-grid { grid-template-columns: 1fr; gap: 12px; }
+        .modern-card { padding: 14px; }
+        .card-header-modern { padding-bottom: 8px; }
+        .weather-item { min-height: 120px; }
+        .map-placeholder { height: 220px; }
+        /* Ensure tables wrap and don't force horizontal scroll */
+        .data-table { display: block; width: 100%; overflow-x: auto; }
+        .data-table thead, .data-table tbody, .data-table tr { display: table; width: 100%; table-layout: fixed; }
+        /* Prevent long text from overflowing */
+        .modern-card, .map-container, .map-locations { min-width: 0; word-wrap: break-word; }
+    }
 
     .modal-overlay {
         position: fixed;
@@ -291,7 +326,7 @@
         </div>
 
         <!-- Alert Status Card (span 2 columns) -->
-        <div class="modern-card" style="grid-column: span 2;">
+        <div class="modern-card" style="grid-column: span 2; min-width: 0;">
             <div class="card-header-modern">
                 <div class="card-title-modern">Alert Status</div>
                 <div class="status-badge status-normal" id="alert-status-badge">Normal</div>
@@ -310,10 +345,9 @@
         </div>
 
         <!-- Flood Risk Map Card (Header / Body / Footer) -->
-        <div class="modern-card" style="grid-column: span 2;">
+        <div class="modern-card" style="grid-column: span 2; min-width: 0;">
             <div class="card-header-modern">
                 <div class="card-title-modern">Flood Risk Map</div>
-
             </div>
             <div class="map-card-body">
                 <!-- Map first, full width -->
@@ -386,7 +420,7 @@
                     <button type="button" data-range="1y">1Y</button>
                 </div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; color: var(--gray); font-size: 13px; margin-top: -4px;">
+            <div style="display:flex; flex-wrap: wrap; gap: 6px 12px; justify-content:space-between; align-items:center; color: var(--gray); font-size: 13px; margin-top: -4px;">
                 <span id="trends-desc">Showing latest 10 readings per parameter</span>
                 <span id="trends-updated-at">Last updated: —</span>
             </div>

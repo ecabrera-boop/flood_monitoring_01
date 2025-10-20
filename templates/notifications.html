@@ -102,7 +102,7 @@
                                                             <h6 class="dropdown-header">{{ alert.title }}</h6>
                                                             <div class="dropdown-divider"></div>
                                                             <div class="alert-message-content">
-                                                                <p class="mb-2 small">{{ alert.description|default:"No description provided"|truncatechars:200 }}</p>
+                                                                <p class="mb-2 small">{{ alert.rendered_message|default:alert.description|linebreaksbr }}</p>
                                                                 {% with actions=alert.actions_list %}
                                                                 {% if actions %}
                                                                     <div class="mt-2">

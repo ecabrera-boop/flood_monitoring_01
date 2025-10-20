@@ -409,6 +409,24 @@ def notifications_page(request):
     # Get all alerts
     alerts = FloodAlert.objects.all().order_by('-issued_at')
 
+    # Pre-render each alert's message using the SMS template (fallback to description)
+    # This ensures the notifications UI displays the auto-filled content from templates.
+    from django.template.loader import render_to_string
+    from django.template import TemplateDoesNotExist
+
+    for alert in alerts:
+        ctx = {
+            'alert': alert,
+            'actions': alert.actions_list,
+            'issued_at': alert.issued_at,
+        }
+        try:
+            rendered = render_to_string('alerts/sms.txt', ctx)
+        except TemplateDoesNotExist:
+            rendered = f"Flood Alert: {alert.get_severity_level_display()} - {alert.title}. Description: {alert.description}"
+        # Attach rendered message to the alert object for easy access in the template
+        setattr(alert, 'rendered_message', rendered)
+
     # Get notification logs (latest 10 only)
     notifications = NotificationLog.objects.all().order_by('-sent_at')[:10]
 

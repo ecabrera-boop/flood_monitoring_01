@@ -5,6 +5,8 @@ from .models import FloodAlert, EmergencyContact, NotificationLog, UserProfile
 from twilio.rest import Client
 import os
 from dotenv import load_dotenv
+from django.template.loader import render_to_string
+from django.template import TemplateDoesNotExist
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +116,18 @@ def dispatch_notifications_for_alert(alert: FloodAlert):
     ).select_related('user')
 
     # --- Prepare and "Send" Notifications ---
-    message_body = f"Flood Alert: {alert.get_severity_level_display()} - {alert.title}. Description: {alert.description}"
+    # Build template context
+    context = {
+        'alert': alert,
+        'actions': alert.actions_list,
+        'issued_at': alert.issued_at,
+    }
+
+    # Try to render an SMS template; fall back to a simple message if template not found
+    try:
+        message_body = render_to_string('alerts/sms.txt', context)
+    except TemplateDoesNotExist:
+        message_body = f"Flood Alert: {alert.get_severity_level_display()} - {alert.title}. Description: {alert.description}"
     recipients_notified = set()
 
     # Notify Barangay Contacts
@@ -145,11 +158,23 @@ def dispatch_notifications_for_alert(alert: FloodAlert):
     for profile in users:
         # Notify via Email
         if profile.receive_email and profile.user.email and profile.user.email not in recipients_notified:
+            # Render email template if available
+            try:
+                email_body = render_to_string('alerts/email.txt', context)
+            except TemplateDoesNotExist:
+                # Fallback to a basic email body
+                email_body = (
+                    f"Flood Alert: {alert.get_severity_level_display()} - {alert.title}\n\n"
+                    f"{alert.description}\n\n"
+                    "Recommended Actions:\n" + "\n".join(alert.actions_list)
+                )
+
+            # In this project emails are simulated; log and record
             NotificationLog.objects.create(
                 alert=alert, notification_type='email', recipient=profile.user.email, status='sent'
             )
             recipients_notified.add(profile.user.email)
-            logger.info(f"Simulated Email sent to user {profile.user.username} at {profile.user.email} for alert {alert.id}")
+            logger.info(f"Simulated Email sent to user {profile.user.username} at {profile.user.email} for alert {alert.id}. Message preview: {email_body[:120].replace('\n', ' ')}")
         # Notify via SMS
         if profile.receive_sms and profile.phone_number and profile.phone_number not in recipients_notified:
             sms_sid = send_sms(profile.phone_number, message_body)
